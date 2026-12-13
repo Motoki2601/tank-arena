@@ -1,6 +1,6 @@
 import {W,H,R,BR,clamp,blocked,distance,angle,wallHit,circleHit,reflect} from './physics.js';
 import {stages} from './stages.js';
-const kinds={player:{speed:165,bullet:330,shots:5,delay:.25,bounces:1},brown:{speed:0,bullet:270,shots:1,delay:2.5,bounces:1},pink:{speed:90,bullet:300,shots:2,delay:1.9,bounces:1},green:{speed:0,bullet:510,shots:2,delay:2.3,bounces:2}};
+const kinds={player:{speed:130,bullet:280,shots:5,delay:.25,bounces:1},brown:{speed:0,bullet:230,shots:1,delay:2.5,bounces:1},pink:{speed:75,bullet:255,shots:2,delay:1.9,bounces:1},green:{speed:0,bullet:430,shots:2,delay:2.3,bounces:2}};
 const tank=(x,y,type)=>({x,y,type,a:0,body:0,alive:true,cool:1,turn:0,dir:0});
 export class World{
  constructor(random=Math.random){this.random=random;this.reset()}
