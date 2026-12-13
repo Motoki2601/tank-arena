@@ -1,0 +1,10 @@
+export const W=960,H=600,BORDER=18,R=16,BR=3,STEP=1/120;
+export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+export const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+export const angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
+export function reflect(v,n){const d=v.x*n.x+v.y*n.y;return {x:v.x-2*d*n.x,y:v.y-2*d*n.y};}
+export function blocked(x,y,r,walls){return x-r<BORDER||x+r>W-BORDER||y-r<BORDER||y+r>H-BORDER||walls.some(([a,b,w,h])=>Math.hypot(x-clamp(x,a,a+w),y-clamp(y,b,b+h))<r)}
+// Swept ray vs inflated rectangle (axis-aligned). Returns earliest time and normal.
+export function rayBox(x,y,vx,vy,max,box){let near=-Infinity,far=Infinity,nx=0,ny=0;for(const [p,v,lo,hi,axis] of [[x,vx,box[0],box[2],0],[y,vy,box[1],box[3],1]]){if(Math.abs(v)<1e-9){if(p<lo||p>hi)return null;continue}let a=(lo-p)/v,b=(hi-p)/v,sg=-Math.sign(v);if(a>b)[a,b]=[b,a];if(a>near){near=a;nx=axis?0:sg;ny=axis?sg:0}far=Math.min(far,b);if(near>far)return null}if(near< -1e-8||near>max||far<0)return null;return {t:Math.max(0,near),nx,ny}}
+export function wallHit(b,dt,walls){let best=null;function add(t,nx,ny){if(t>=-1e-8&&t<=dt&&(!best||t<best.t))best={t:Math.max(0,t),nx,ny}}const lo=BORDER+BR,hiX=W-lo,hiY=H-lo;if(b.vx<0)add((lo-b.x)/b.vx,1,0);if(b.vx>0)add((hiX-b.x)/b.vx,-1,0);if(b.vy<0)add((lo-b.y)/b.vy,0,1);if(b.vy>0)add((hiY-b.y)/b.vy,0,-1);for(const [x,y,w,h] of walls){const hit=rayBox(b.x,b.y,b.vx,b.vy,dt,[x-BR,y-BR,x+w+BR,y+h+BR]);if(hit)add(hit.t,hit.nx,hit.ny)}return best}
+export function circleHit(b,t,dt,r){let x=b.x-t.x,y=b.y-t.y,c=x*x+y*y-r*r;if(c<=0)return 0;let a=b.vx*b.vx+b.vy*b.vy,d=x*b.vx+y*b.vy,disc=d*d-a*c;if(a===0||disc<0||d>=0)return null;let hit=(-d-Math.sqrt(disc))/a;return hit>=0&&hit<=dt?hit:null}

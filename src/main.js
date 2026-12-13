@@ -1,0 +1,9 @@
+import {World} from './world.js';import {Renderer} from './render.js';import {Input} from './input.js';import {STEP} from './physics.js';import {stages} from './stages.js';
+const $=id=>document.getElementById(id),world=new World(),renderer=new Renderer($('arena')),input=new Input($('arena'),$('move'),$('aim'),$('mine'));let running=false,paused=false,last=performance.now(),acc=0;
+function stats(){$('stats').textContent=`M ${String(world.stage+1).padStart(2,'0')}/${stages.length}  残機 ${world.lives}  撃破 ${world.kills}`}
+function show(title,message,button){running=false;input.enabled=false;input.clear();$('title').textContent=title;$('message').textContent=message;$('start').textContent=button;$('overlay').hidden=false}
+function start(){if(paused)paused=false;else if(world.state!=='playing')world.next();running=true;input.enabled=true;input.clear();acc=0;$('overlay').hidden=true;stats()}
+$('start').addEventListener('click',start);$('pause').addEventListener('click',()=>{if(running){paused=true;show('PAUSE','ゲームを一時停止しました','再開')}});document.addEventListener('visibilitychange',()=>{if(document.hidden&&running){paused=true;show('PAUSE','ゲームを一時停止しました','再開')}});
+function resize(){const field=$('field'),c=$('arena'),width=Math.min(field.clientWidth,field.clientHeight*1.6);c.style.width=`${width}px`;c.style.height=`${width/1.6}px`};new ResizeObserver(resize).observe($('field'));resize();
+function frame(now){const dt=Math.min(.08,Math.max(0,(now-last)/1000));last=now;if(running){acc+=dt;while(acc>=STEP&&running){world.step(STEP,input.sample(world.player));acc-=STEP;if(world.state!=='playing'){const screens={miss:['MISS','残機が減りました','再挑戦'],over:['GAME OVER','最初から挑戦','もう一度'],clear:['MISSION CLEAR','敵戦車を全て撃破','次のミッション'],won:['ALL CLEAR','全ミッション達成','もう一度']};show(...screens[world.state])}}}renderer.draw(world,running);stats();requestAnimationFrame(frame)}
+show('TANK ARENA','移動・照準を独立させ、反射弾で敵を倒せ。','ゲーム開始');requestAnimationFrame(frame);
